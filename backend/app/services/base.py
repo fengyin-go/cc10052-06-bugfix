@@ -52,14 +52,34 @@ class BaseModuleService:
             return None, missing
         rows = store.rows(self.MODULE)
         entry = {"id": max((int(row.get("id", 0)) for row in rows), default=0) + 1}
-        entry.update({field: values.get(field) for field in self.LIST_FIELDS})
-        entry["status"] = self.STATUS_ORDER[0]
-        entry["pending"] = True
-        entry["abnormal"] = False
+        # 先保留调用方提交的全部业务字段（含报告版次、幂等事件号等扩展字段），
+        # 再用模块声明字段补空键，避免扩展范围信息在登记时被丢弃。
+        for key, value in values.items():
+            if key in ("id",) or value is None:
+                continue
+            entry[key] = value
+        for field in self.LIST_FIELDS:
+            entry.setdefault(field, values.get(field))
+        requested_status = str(values.get("status") or "").strip()
+        entry["status"] = requested_status or self.STATUS_ORDER[0]
+        if "pending" in values and values.get("pending") is not None:
+            entry["pending"] = bool(values.get("pending"))
+        elif requested_status:
+            # 直接播种指定状态时，仅显式终态默认不待处理，其余保持可办理。
+            terminal = bool(self.STATUS_ORDER) and entry["status"] == self.STATUS_ORDER[-1]
+            entry["pending"] = not terminal
+        else:
+            entry["pending"] = entry["status"] == self.STATUS_ORDER[0]
+        entry["abnormal"] = bool(values.get("abnormal", False))
         rows.append(entry)
         return entry, []
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(
+        self,
+        entry_id: int,
+        action: str,
+        ctx: dict[str, Any] | None = None,
+    ) -> tuple[dict[str, Any] | None, str] | dict[str, Any]:
         entry = store.find(self.MODULE, entry_id)
         if entry is None:
             return None, f"{self.ENTITY} {entry_id} 不存在或已归档"

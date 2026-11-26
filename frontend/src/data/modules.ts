@@ -105,12 +105,12 @@ export const MODULES: ModuleMeta[] = [
     key: "report_dist",
     name: "报告分发",
     entity: "分发记录",
-    desc: "把分析报告分发给业务接收方",
+    desc: "把分析报告分发给业务接收方，按评审范围领取、送达与暂停",
     fields: ["分发批次", "报告编码", "接收方", "分发渠道", "送达状态"],
-    statuses: ["排队中", "已送达", "送达失败"],
-    actions: ["开始分发", "重试分发"],
-    actionTargets: {"开始分发": "已送达", "重试分发": "送达失败"},
-    metrics: ["批次总数", "已送达", "失败批次"],
+    statuses: ["排队中", "待领取", "分发中", "已送达", "已暂停", "送达失败"],
+    actions: ["领取", "开始分发", "确认送达", "重试分发"],
+    actionTargets: {"领取": "分发中", "开始分发": "已送达", "确认送达": "已送达", "重试分发": "排队中"},
+    metrics: ["批次总数", "已送达", "已暂停"],
   },
   {
     key: "window_scheduler",
@@ -204,8 +204,9 @@ export const MODULES: ModuleMeta[] = [
     key: "conclusion_review",
     name: "结论评审队列",
     entity: "评审记录",
-    desc: "评审实验结论的采纳与驳回",
-    fields: ["记录编号", "实验编码", "评审结论", "评审角色", "评审时间"],
+    desc: "评审实验结论的采纳与驳回，按报告版次停止分发",
+    fields: ["记录编号", "实验编码", "报告版次", "评审结论", "评审角色", "评审时间"],
+    optionalFields: ["报告版次"],
     statuses: ["待评审", "已通过", "已驳回"],
     actions: ["通过记录", "驳回记录"],
     actionTargets: {"通过记录": "已通过", "驳回记录": "已驳回"},
@@ -222,14 +223,33 @@ export const MODULES: ModuleMeta[] = [
     actionTargets: {"上线接口": "已上线", "下线接口": "已下线"},
     metrics: ["接口总数", "上线接口", "今日调用"],
   },
+  {
+    key: "stop_receipt",
+    name: "停止分发回执",
+    entity: "停止分发回执",
+    desc: "结论评审驳回后按报告版次出具的停止分发回执",
+    fields: ["回执编号", "评审记录", "实验编码", "报告版次", "驳回原因", "生成时间", "事件编号"],
+    statuses: ["已出具"],
+    actions: [],
+    actionTargets: {},
+    metrics: ["回执总数", "已出具", "重复事件忽略"],
+  },
 ]
 
 export const MODULE_BY_KEY: Map<string, ModuleMeta> = new Map(
   MODULES.map((item) => [item.key, item]),
 )
 
+const MODULE_ALIASES: Record<string, string> = {
+  stop_receipts: "stop_receipt",
+  receipt: "stop_receipt",
+  receipts: "stop_receipt",
+  distribution_receipt: "stop_receipt",
+}
+
 export function moduleMeta(key: string): ModuleMeta {
-  const meta = MODULE_BY_KEY.get(key)
+  const resolved = MODULE_ALIASES[key] ?? key
+  const meta = MODULE_BY_KEY.get(resolved) ?? MODULE_BY_KEY.get(key)
   if (!meta) throw new Error(`没有登记名为 ${key} 的业务模块`)
   return meta
 }

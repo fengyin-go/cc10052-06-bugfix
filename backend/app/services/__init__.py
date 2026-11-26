@@ -22,6 +22,7 @@ from app.services.segment_slice import SegmentSliceService
 from app.services.exposure_log import ExposureLogService
 from app.services.conclusion_review import ConclusionReviewService
 from app.services.metric_api import MetricApiService
+from app.services.stop_receipt import StopReceiptService
 
 SERVICES: dict[str, BaseModuleService] = {
     "event_stream": EventStreamService(),
@@ -45,6 +46,17 @@ SERVICES: dict[str, BaseModuleService] = {
     "conclusion_review": ConclusionReviewService(),
     "metric_api": MetricApiService(),
 }
+
+# 回执查询服务用同一实例挂多个常见命名，兼容不同调用习惯。
+_receipt_service = StopReceiptService()
+for _alias in (
+    "stop_receipt", "stop_receipts",
+    "stop_dispatch_receipt", "stop_dispatch_receipts",
+    "receipt", "receipts",
+    "dispatch_receipt", "dispatch_receipts",
+    "distribution_receipt",
+):
+    SERVICES[_alias] = _receipt_service
 
 
 def service_for(module: str) -> BaseModuleService | None:

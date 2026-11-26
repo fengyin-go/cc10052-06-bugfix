@@ -5,7 +5,8 @@ export type EntryRow = {
   status: string
   pending: boolean
   abnormal: boolean
-  [field: string]: string | number | boolean
+  // 领域接口会回传嵌套回执/生命周期等结构，这里放开索引类型。
+  [field: string]: any
 }
 
 export type ModuleMeta = {
@@ -14,6 +15,7 @@ export type ModuleMeta = {
   entity: string
   desc: string
   fields: string[]
+  optionalFields?: string[]
   statuses: string[]
   actions: string[]
   actionTargets: Record<string, string>
@@ -30,6 +32,11 @@ export type PageResult = {
 export type ActionResult = {
   ok: boolean
   message: string
+  entry?: EntryRow | null
+  receipt?: Record<string, any> | null
+  replayed?: boolean | null
+  code?: string | null
+  [key: string]: any
 }
 
 export type OverviewResult = {

@@ -29,11 +29,24 @@ export async function runAction(
   key: string,
   id: number,
   action: string,
+  extras: Record<string, unknown> = {},
 ): Promise<ActionResult> {
   const response = await request(`/api/${key}/${id}/actions`, {
     method: 'POST',
-    body: JSON.stringify({ action }),
+    body: JSON.stringify({ action, ...extras }),
   })
+  return await response.json()
+}
+
+/** 宽松 POST：用于领取/驳回等 REST 别名入口。 */
+export async function postJson<T = any>(path: string, body: Record<string, unknown> = {}): Promise<T> {
+  const response = await request(path, { method: 'POST', body: JSON.stringify(body) })
+  return await response.json()
+}
+
+export async function getJson<T = any>(path: string): Promise<T> {
+  const response = await request(path)
+  if (!response.ok) throw new Error('业务数据读取失败')
   return await response.json()
 }
 

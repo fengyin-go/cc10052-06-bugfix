@@ -70,3 +70,49 @@ body { margin: 0; background: #f6f8fb; color: #1f2937; }
 .analysis-chart { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding: 12px 0; }
 .analysis-bar { flex: 1; border-radius: 4px 4px 0 0; background: var(--brand); min-width: 24px; position: relative; transition: height 0.4s; }
 .analysis-bar span { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
+
+/* ===== 结论评审 → 报告分发：版次确认 / 回执 / 三态 / 轨迹 ===== */
+.action-message { margin: 8px 0; padding: 8px 12px; border-radius: 6px; background: #ecfdf3; border: 1px solid #abefc6; color: #067647; font-size: 13px; }
+.action-message.error { background: #fef3f2; border-color: #fecdca; color: #b42318; }
+.bucket-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.bucket-card { flex: 1; min-width: 200px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; background: #fff; display: flex; flex-direction: column; gap: 4px; }
+.bucket-card strong { font-size: 22px; }
+.bucket-hint { font-size: 12px; color: var(--muted); }
+.bucket-delivered { border-left: 4px solid #12b76a; }
+.bucket-continuable { border-left: 4px solid #2e90fa; }
+.bucket-paused { border-left: 4px solid #f79009; }
+.status-cell { min-width: 180px; }
+.bucket-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 12px; }
+.tag-delivered { background: #ecfdf3; color: #067647; border: 1px solid #abefc6; }
+.tag-continuable { background: #eff8ff; color: #175cd3; border: 1px solid #b2ddff; }
+.tag-paused { background: #fffaeb; color: #b54708; border: 1px solid #fedf89; }
+.row-reason, .row-receipt-no, .validity-line { margin-top: 4px; font-size: 12px; line-height: 1.5; }
+.row-reason { color: #b42318; }
+.row-receipt-no { color: #b54708; }
+.validity-line { color: #b54708; font-weight: 600; }
+.row-focused { outline: 2px solid var(--brand); outline-offset: -2px; background: #f0f7ff; }
+.row-actions { flex-wrap: wrap; align-items: center; }
+.trace-toggle { margin-left: 4px; }
+.trace-row td { background: #f8fafc; }
+.trace-panel { font-size: 13px; }
+.trace-panel p { margin: 4px 0; }
+.timeline ol { margin: 6px 0; padding-left: 18px; }
+.timeline-time { color: var(--muted); font-size: 12px; margin-right: 6px; }
+.timeline-basis { color: var(--muted); font-size: 12px; }
+.reject-modal { width: min(620px, 100%); }
+.confirm-target { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+.confirm-target p { margin: 6px 0; font-size: 13px; }
+.version-row { display: flex; align-items: center; gap: 8px; }
+.version-input { width: 90px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; }
+.version-confirm { font-weight: 700; color: #b42318; }
+.confirm-tip { color: var(--muted); font-size: 12px !important; }
+.reject-reason-field textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-family: inherit; resize: vertical; }
+.danger-btn { background: #d92d20; border-color: #d92d20; }
+.receipt-modal { width: min(680px, 100%); }
+.receipt-no { font-size: 14px; color: #b42318; margin-left: 8px; }
+.receipt-meta p { margin: 4px 0; font-size: 13px; }
+.receipt-affected { border-top: 1px dashed var(--border); margin-top: 10px; padding-top: 8px; }
+.receipt-item { padding: 6px 0; border-bottom: 1px solid #f0f2f5; }
+.receipt-batch-btn { text-align: left; }
+.receipt-item-meta { color: var(--muted); font-size: 12px; }
+.preserved-line { color: #067647; font-size: 13px; }
